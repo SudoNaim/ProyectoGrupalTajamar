@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+:root {
+  /* Colores */
+  --color-primary: #3a5e3f;
+  --color-primary-hover: #0d6e4e;
+  --color-secondary: #98C29D;
+  --color-bg: #e3f4ea;
+  --color-texto-gris: #3D3D3D;
+
+  /* Tipografía y medidas */
+  --font-title: 'Space Grotesk', sans-serif;
+  --font-body: 'Instrument Sans', sans-serif;
+  --radius: 12px;
+  --header-height: 64px;
+
+  /* Variables de Bootstrap */
+  --bs-body-bg-rgb: 227, 244, 234;
+  --bs-body-font-family: var(--font-body);
+}
+
+body { background-color: white; }
+h1, h2, h3 { font-family: var(--font-title); }
+
+.btn-primary {
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-bg: var(--color-primary-hover);
+  --bs-btn-hover-border-color: var(--color-primary-hover);
+  --bs-btn-active-bg: var(--color-primary-hover);
+  --bs-btn-active-border-color: var(--color-primary-hover);
+  --bs-btn-disabled-bg: var(--color-primary);
+  --bs-btn-disabled-border-color: var(--color-primary);
+}
+
+.form-control:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2rem rgba(0, 84, 58, 0.2);
+}

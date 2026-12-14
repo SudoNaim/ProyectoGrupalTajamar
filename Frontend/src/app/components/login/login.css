@@ -1,0 +1,24 @@
+.navbar-tajamar {
+  background-color: var(--color-primary);
+}
+
+.navbar-tajamar .navbar-brand {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+}
+
+.navbar-tajamar .navbar-brand:hover,
+.navbar-tajamar .navbar-brand:focus {
+  color: #ffffff;
+  opacity: 0.9;
+}
+
+.fondo-login {
+  min-height: calc(100vh - 56px);
+  background-color: var(--color-secondary);
+}
+
+.tarjeta {
+  max-width: 380px;
+  border-radius: var(--radius);
+}

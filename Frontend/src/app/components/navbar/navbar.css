@@ -1,0 +1,89 @@
+:host {
+  display: block;
+}
+
+.navbar-tajamar,
+header.cf-navbar.navbar-tajamar {
+  background-color: var(--color-secondary) !important;
+  color: var(--color-texto-gris);
+  padding: 0.5rem 0;
+}
+
+.navbar-tajamar a,
+.navbar-tajamar .nav-link,
+.navbar-tajamar .navbar-brand,
+.navbar-tajamar span,
+.navbar-tajamar i {
+  color: var(--color-texto-gris);
+}
+
+.cf-navbar-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Botones centrales en formato píldora */
+.cf-nav-btn {
+  color: var(--color-texto-gris);
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  padding: 0.45rem 1.15rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cf-nav-btn i,
+.cf-nav-btn span {
+  color: var(--color-texto-gris) !important;
+}
+
+.cf-nav-btn:hover,
+.cf-nav-btn:focus {
+  color: var(--color-texto-gris);
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.cf-nav-btn.active,
+.cf-nav-btn.active:hover,
+.cf-nav-btn.active:focus {
+  background-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-secondary));
+  color: var(--color-texto-gris) !important;
+}
+
+.cf-nav-btn.active i,
+.cf-nav-btn.active span {
+  color: var(--color-texto-gris) !important;
+}
+
+/* Botón de cerrar sesión */
+.cf-logout-btn {
+  color: var(--color-texto-gris);
+  border: 1px solid var(--color-texto-gris);
+  background-color: transparent;
+  white-space: nowrap;
+}
+
+.cf-logout-btn:hover,
+.cf-logout-btn:focus {
+  background-color: rgba(0, 0, 0, 0.08);
+  color: var(--color-texto-gris);
+}
+
+@media (max-width: 767.98px) {
+  .cf-navbar-grid {
+    grid-template-columns: auto 1fr auto;
+    gap: 0.5rem;
+  }
+
+  .cf-nav-btn {
+    padding: 0.45rem 0.75rem;
+  }
+
+  .cf-nav-btn span {
+    display: none;
+  }
+}

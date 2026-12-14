@@ -1,0 +1,48 @@
+<header class="cf-navbar navbar-tajamar sticky-top shadow-sm">
+  <div class="container-fluid px-4 py-2">
+    <div class="cf-navbar-grid">
+      <!-- Izquierda: Marca Tajamar -->
+      <div class="d-flex align-items-center justify-content-start min-w-0">
+        <a class="d-flex align-items-center gap-2 text-decoration-none text-nowrap" routerLink="/eventos">
+          <span class="fw-bold">Tajamar</span>
+        </a>
+      </div>
+
+      <!-- Centro: Botones píldora Eventos y Trayectos -->
+      <nav class="d-flex align-items-center justify-content-center gap-2" aria-label="Módulos principales">
+        <a
+          class="btn cf-nav-btn d-flex align-items-center gap-2"
+          routerLink="/eventos"
+          routerLinkActive="active"
+        >
+          <i class="bi bi-calendar3" aria-hidden="true"></i>
+          <span>Eventos</span>
+        </a>
+        <a
+          class="btn cf-nav-btn d-flex align-items-center gap-2"
+          routerLink="/trayectos"
+          routerLinkActive="active"
+        >
+          <i class="bi bi-car-front" aria-hidden="true"></i>
+          <span>Trayectos</span>
+        </a>
+      </nav>
+
+      <!-- Derecha: Usuario + Cerrar sesión -->
+      <div class="d-flex align-items-center justify-content-end gap-2 min-w-0">
+        <i class="bi bi-person-circle fs-5 flex-shrink-0" aria-hidden="true"></i>
+        <span class="fw-medium text-truncate">Nombre de usuario</span>
+        <button
+          type="button"
+          class="btn cf-logout-btn btn-sm d-flex align-items-center gap-1 flex-shrink-0"
+          aria-label="Cerrar sesión"
+          title="Cerrar sesión"
+          (click)="cerrarSesion()"
+        >
+          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+          <span class="d-none d-md-inline">Cerrar sesión</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
