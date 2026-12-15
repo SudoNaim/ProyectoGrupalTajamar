@@ -1,0 +1,141 @@
+﻿.filtro-chip {
+  border-radius: 999px;
+  border: 1px solid #cedad1;
+  background: #fff;
+  color: var(--color-texto-gris);
+  font-weight: 600;
+}
+
+.filtro-chip.activo {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.calendar-header {
+  margin-bottom: 0.5rem;
+}
+
+.calendar-weekday {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6a746d;
+  text-transform: uppercase;
+  padding: 0.25rem 0.25rem;
+}
+
+.calendar-cell {
+  min-height: 110px;
+  border: 1px solid #dde7e1;
+  border-radius: 10px;
+  background: #fbfdfc;
+  padding: 0.5rem;
+}
+
+.calendar-cell.fuera-mes {
+  background: #f3f6f4;
+  color: #9aa39d;
+}
+
+.calendar-cell.hoy {
+  border-color: rgba(58, 94, 63, 0.45);
+  background: #f2f8f4;
+}
+
+.calendar-day-number {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.calendar-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.calendar-pill {
+  display: inline-block;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill-conferencia {
+  background: rgba(58, 94, 63, 0.12);
+  color: #2f5a3a;
+}
+
+.pill-hackathon {
+  background: #fff1df;
+  color: #8a4b00;
+}
+
+.inspector {
+  border-radius: var(--radius);
+}
+
+.tipo-badge {
+  font-weight: 700;
+}
+
+.badge-conferencia {
+  background: rgba(58, 94, 63, 0.12);
+  color: #2f5a3a;
+}
+
+.badge-hackathon {
+  background: #fff1df;
+  color: #8a4b00;
+}
+
+.badge-abierto {
+  background: #e7f5ec;
+  color: #2f6b45;
+}
+
+.grupo-card {
+  border: 1px solid #dde7e1;
+  border-radius: 10px;
+  background: #fbfdfc;
+}
+
+.privacy-note {
+  color: #6a5a3a;
+  background: #fff8ee;
+  border: 1px solid #f0e2c8;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+@media (max-width: 991.98px) {
+  .calendar-cell {
+    min-height: 84px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .calendar-grid {
+    gap: 0.35rem;
+  }
+
+  .calendar-cell {
+    min-height: 64px;
+    padding: 0.35rem;
+  }
+
+  .calendar-pill {
+    font-size: 0.62rem;
+  }
+}

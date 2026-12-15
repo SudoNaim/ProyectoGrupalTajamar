@@ -1,1 +1,146 @@
-<p>eventos works!</p>
+﻿<main class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Calendario de eventos</h1>
+      <p class="text-muted mb-0">Conferencias con asistencia pública y hackathons con grupos de hasta 4 alumnos.</p>
+    </div>
+    <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" disabled>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      <span>Crear evento</span>
+    </button>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex flex-wrap gap-2" aria-label="Filtros de evento">
+          <button type="button" class="btn btn-sm filtro-chip activo" disabled>Todos ({{ eventos.length }})</button>
+          <button type="button" class="btn btn-sm filtro-chip" disabled>Conferencias ({{ conferenciasCount }})</button>
+          <button type="button" class="btn btn-sm filtro-chip" disabled>Hackathons ({{ hackathonsCount }})</button>
+        </div>
+        <div class="d-flex align-items-center gap-2 text-muted small">
+          <span class="fw-semibold text-dark">Diciembre 2026</span>
+          <span class="badge text-bg-light border">Vista prototipo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-xl-8">
+      <section class="card border-0 shadow-sm h-100">
+        <div class="card-body p-3 p-md-4">
+          <div class="calendar-grid calendar-header">
+            @for (dia of diasSemana; track dia) {
+              <div class="calendar-weekday">{{ dia }}</div>
+            }
+          </div>
+          <div class="calendar-grid">
+            @for (dia of calendario; track $index) {
+              <div class="calendar-cell" [class.fuera-mes]="dia.fueraDeMes" [class.hoy]="dia.esHoy">
+                <div class="d-flex justify-content-between align-items-start">
+                  <span class="calendar-day-number">{{ dia.numero }}</span>
+                </div>
+                <div class="calendar-events">
+                  @for (ev of dia.eventos; track ev.idEvento) {
+                    <span class="calendar-pill" [class.pill-hackathon]="ev.tipo === 'HACKATHON'" [class.pill-conferencia]="ev.tipo === 'CONFERENCIA'">
+                      {{ ev.titulo }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-xl-4">
+      <aside class="card border-0 shadow-sm h-100 inspector">
+        <div class="card-body p-4">
+          <p class="text-uppercase small fw-semibold text-muted mb-2">Detalle del evento</p>
+          <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+            <h2 class="h5 mb-0">{{ eventoSeleccionado.titulo }}</h2>
+            <span class="badge tipo-badge" [class.badge-conferencia]="eventoSeleccionado.tipo === 'CONFERENCIA'" [class.badge-hackathon]="eventoSeleccionado.tipo === 'HACKATHON'">
+              {{ eventoSeleccionado.tipo === 'CONFERENCIA' ? 'Conferencia' : 'Hackathon' }}
+            </span>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge text-bg-light border">{{ eventoSeleccionado.etiqueta }}</span>
+            <span class="badge text-bg-light border">{{ eventoSeleccionado.fecha }}</span>
+          </div>
+
+          <ul class="list-unstyled small mb-3">
+            <li class="mb-2"><i class="bi bi-clock me-2 text-muted" aria-hidden="true"></i>{{ eventoSeleccionado.hora }}</li>
+            <li class="mb-2"><i class="bi bi-geo-alt me-2 text-muted" aria-hidden="true"></i>{{ eventoSeleccionado.ubicacion }}</li>
+            <li class="text-muted">{{ eventoSeleccionado.descripcion }}</li>
+          </ul>
+
+          <hr>
+
+          @if (eventoSeleccionado.tipo === 'CONFERENCIA') {
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h3 class="h6 mb-0">Asistentes</h3>
+              <span class="small text-muted">{{ eventoSeleccionado.asistentes.length }} apuntados</span>
+            </div>
+            <p class="small text-muted">La asistencia es pública para todos los usuarios.</p>
+            <ul class="list-group list-group-flush mb-3">
+              @for (asistente of eventoSeleccionado.asistentes; track asistente.idCursoTajamar) {
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center small">
+                  <span>{{ asistente.nombre }}</span>
+                  <span class="text-muted">ID {{ asistente.idCursoTajamar }}</span>
+                </li>
+              }
+            </ul>
+            <button type="button" class="btn btn-primary w-100" disabled>Apuntarse a la conferencia</button>
+          }
+
+          @if (eventoSeleccionado.tipo === 'HACKATHON') {
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h3 class="h6 mb-0">Grupos</h3>
+              <span class="small text-muted">Máx. 4 personas</span>
+            </div>
+            <p class="small text-muted">Unión directa sin confirmación. Solo puedes estar en 1 grupo activo por hackathon.</p>
+
+            <div class="d-flex flex-column gap-3 mb-3">
+              @for (grupo of eventoSeleccionado.grupos; track grupo.idGrupo) {
+                <div class="grupo-card p-3">
+                  <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div>
+                      <p class="fw-semibold mb-0">{{ grupo.nombre }}</p>
+                      <p class="small text-muted mb-0">{{ grupo.miembros.length }}/{{ grupo.maxMiembros }} miembros</p>
+                    </div>
+                    @if (grupo.miembros.length >= grupo.maxMiembros) {
+                      <span class="badge text-bg-secondary">Completo</span>
+                    } @else {
+                      <span class="badge badge-abierto">Abierto</span>
+                    }
+                  </div>
+
+                  @if (grupo.miembros.length < grupo.maxMiembros) {
+                    <ul class="list-unstyled small mb-2">
+                      @for (miembro of grupo.miembros; track miembro.idCursoTajamar) {
+                        <li class="d-flex align-items-center gap-2 mb-1">
+                          <i class="bi bi-person text-muted" aria-hidden="true"></i>
+                          <span>{{ miembro.nombre }}</span>
+                        </li>
+                      }
+                    </ul>
+                    <button type="button" class="btn btn-sm btn-outline-primary" disabled>Unirse al grupo</button>
+                  } @else {
+                    <div class="privacy-note small">
+                      <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
+                      Grupo completo (4/4). Los integrantes son privados para usuarios externos.
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+            <button type="button" class="btn btn-outline-primary w-100" disabled>Crear grupo</button>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>

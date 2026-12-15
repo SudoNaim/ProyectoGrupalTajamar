@@ -1,1 +1,47 @@
-<p>perfil works!</p>
+﻿<main class="container py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-1">Perfil</h1>
+    <p class="text-muted mb-0">Datos de la sesión (prototipo sin funcionalidad).</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <section class="card border-0 shadow-sm perfil-card">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="perfil-avatar">
+              <i class="bi bi-person-fill" aria-hidden="true"></i>
+            </div>
+            <div>
+              <p class="fw-semibold mb-0">{{ usuario.nombre }} {{ usuario.apellidos }}</p>
+              <p class="text-muted small mb-0">{{ usuario.rol }} · {{ usuario.curso }}</p>
+            </div>
+          </div>
+
+          <dl class="row mb-0 small">
+            <dt class="col-5 text-muted">IDCURSOSTAJAMAR</dt>
+            <dd class="col-7 mb-2"><span class="badge text-bg-light border">{{ usuario.idCursoTajamar }}</span></dd>
+
+            <dt class="col-5 text-muted">Correo</dt>
+            <dd class="col-7 mb-2">{{ usuario.emailInstitucional }}</dd>
+
+            <dt class="col-5 text-muted">Curso</dt>
+            <dd class="col-7 mb-0">{{ usuario.curso }}</dd>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <section class="card border-0 shadow-sm perfil-card h-100">
+        <div class="card-body p-4">
+          <h2 class="h6 mb-3">Estado</h2>
+          <div class="perfil-empty">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <p class="mb-0">Aquí se mostrará tu actividad (trayectos y eventos) cuando el backend esté conectado.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>

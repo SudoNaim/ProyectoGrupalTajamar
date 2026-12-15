@@ -1,1 +1,122 @@
-<p>trayectos works!</p>
+﻿<main class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Trayectos compartidos</h1>
+      <p class="text-muted mb-0">Unión directa sin reservas. Solo puedes estar en 1 trayecto activo a la vez.</p>
+    </div>
+    <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" disabled>
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      <span>Publicar trayecto</span>
+    </button>
+  </div>
+
+  <div class="alert alert-light border d-flex align-items-start gap-2 mb-4" role="status">
+    <i class="bi bi-info-circle text-success mt-1" aria-hidden="true"></i>
+    <div class="small">
+      <span class="fw-semibold">No tienes un trayecto activo.</span>
+      Cuando te unas a uno, aquí verás tu estado. Los trayectos completos no se muestran en el listado público.
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex flex-wrap gap-2" aria-label="Filtros de trayectos">
+          <button type="button" class="btn btn-sm filtro-chip activo" disabled>Disponibles ({{ trayectos.length }})</button>
+          <button type="button" class="btn btn-sm filtro-chip" disabled>Recurrentes</button>
+          <button type="button" class="btn btn-sm filtro-chip" disabled>De evento</button>
+        </div>
+        <div class="small text-muted">
+          <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
+          Los pasajeros solo son visibles para miembros del trayecto.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-xl-7">
+      <section class="d-flex flex-column gap-3" aria-label="Listado de trayectos">
+        @for (trayecto of trayectos; track trayecto.idTrayecto) {
+          <article class="card border-0 shadow-sm trayecto-card" [class.seleccionado]="trayecto.idTrayecto === trayectoSeleccionado.idTrayecto">
+            <div class="card-body p-4">
+              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                <div>
+                  <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="badge text-bg-light border">{{ trayecto.tipo === 'RECURRENTE' ? 'Recurrente' : 'Evento' }}</span>
+                    <span class="badge text-bg-light border">{{ etiquetaModalidad(trayecto.modalidad) }}</span>
+                    @if (trayecto.divideGastos) {
+                      <span class="badge badge-gasto">Divide gastos</span>
+                    }
+                  </div>
+                  <h2 class="h5 mb-1 ruta-titulo">
+                    <span>{{ trayecto.origen }}</span>
+                    <i class="bi bi-arrow-right mx-2 text-muted" aria-hidden="true"></i>
+                    <span>{{ trayecto.destino }}</span>
+                  </h2>
+                  <p class="small text-muted mb-0">Conductor: {{ trayecto.conductor }}</p>
+                </div>
+                <div class="text-end">
+                  <p class="fw-semibold mb-0">{{ trayecto.horaSalida }}</p>
+                  <p class="small text-muted mb-0">{{ trayecto.fecha }}</p>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex flex-wrap align-items-center gap-3 small">
+                  <span class="plazas-badge">
+                    <i class="bi bi-people me-1" aria-hidden="true"></i>
+                    {{ plazasDisponibles(trayecto) }} plazas disponibles
+                  </span>
+                  <span class="text-muted">{{ trayecto.plazasOcupadas }}/{{ trayecto.plazasTotales }} ocupadas</span>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" disabled>Unirse al trayecto</button>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <aside class="card border-0 shadow-sm h-100">
+        <div class="card-body p-0 d-flex flex-column">
+          <div class="p-4 border-bottom">
+            <p class="text-uppercase small fw-semibold text-muted mb-2">Detalle del trayecto</p>
+            <h2 class="h5 mb-1">{{ trayectoSeleccionado.origen }} → {{ trayectoSeleccionado.destino }}</h2>
+            <p class="small text-muted mb-0">{{ trayectoSeleccionado.fecha }} · {{ trayectoSeleccionado.horaSalida }} · {{ etiquetaModalidad(trayectoSeleccionado.modalidad) }}</p>
+          </div>
+
+          <div class="mapa-placeholder">
+            <div class="mapa-placeholder-inner">
+              <i class="bi bi-map" aria-hidden="true"></i>
+              <p class="fw-semibold mb-1">Mapa de ruta (Leaflet / OpenStreetMap)</p>
+              <p class="small text-muted mb-0">Vista previa del prototipo. Aquí se mostrará la ruta origen-destino.</p>
+            </div>
+          </div>
+
+          <div class="p-4">
+            <dl class="row small mb-3">
+              <dt class="col-5 text-muted">Conductor</dt>
+              <dd class="col-7">{{ trayectoSeleccionado.conductor }}</dd>
+              <dt class="col-5 text-muted">Plazas</dt>
+              <dd class="col-7">{{ plazasDisponibles(trayectoSeleccionado) }} disponibles de {{ trayectoSeleccionado.plazasTotales }}</dd>
+              <dt class="col-5 text-muted">Gastos</dt>
+              <dd class="col-7">{{ trayectoSeleccionado.divideGastos ? 'Se dividen' : 'No se dividen' }}</dd>
+            </dl>
+
+            <div class="mb-3">
+              <p class="small fw-semibold mb-1">Reglas / descripción</p>
+              <p class="small text-muted mb-0">{{ trayectoSeleccionado.descripcion }}</p>
+            </div>
+
+            <div class="privacy-note small">
+              <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
+              Privacidad: los pasajeros del trayecto no son visibles hasta que te unas al grupo.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
