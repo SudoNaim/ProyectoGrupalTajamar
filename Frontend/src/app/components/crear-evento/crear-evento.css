@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  color: var(--color-texto-gris);
+}
+
+.cf-modal-card {
+  background-color: #ffffff;
+  border-radius: var(--radius);
+}
+
+.cf-accent-icon {
+  color: var(--color-primary);
+}
+
+.cf-input {
+  border-radius: 8px;
+  border-color: rgba(61, 61, 61, 0.22);
+  color: var(--color-texto-gris);
+}
+
+.cf-type-btn {
+  border: 1px solid rgba(61, 61, 61, 0.22);
+  background-color: #ffffff;
+  color: var(--color-texto-gris);
+  font-weight: 600;
+}
+
+.btn-check:checked + .cf-type-btn {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.cf-btn-close {
+  border-radius: 8px;
+  color: var(--color-texto-gris);
+}

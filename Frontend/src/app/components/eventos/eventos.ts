@@ -1,4 +1,5 @@
-﻿import { Component } from '@angular/core';
+﻿import { Component, signal } from '@angular/core';
+import { CrearEvento } from '../crear-evento/crear-evento';
 
 type TipoEvento = 'CONFERENCIA' | 'HACKATHON';
 type FiltroEvento = 'TODOS' | TipoEvento;
@@ -36,12 +37,13 @@ interface DiaCalendario {
 }
 
 @Component({
-  imports: [],
+  imports: [CrearEvento],
   selector: 'app-eventos',
   styleUrl: './eventos.css',
   templateUrl: './eventos.html',
 })
 export class Eventos {
+  readonly mostrarModalCrearEvento = signal(false);
   readonly filtroActivo: FiltroEvento = 'TODOS';
   readonly diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
@@ -147,5 +149,18 @@ export class Eventos {
 
   plazasLibres(grupo: GrupoHackathon): number {
     return grupo.maxMiembros - grupo.miembros.length;
+  }
+
+  abrirModalCrearEvento(): void {
+    this.mostrarModalCrearEvento.set(true);
+  }
+
+  cerrarModalCrearEvento(): void {
+    this.mostrarModalCrearEvento.set(false);
+  }
+
+  onEventoCreado(): void {
+    // Aquí refrescarías la lista/calendario cuando conectes el backend o mock
+    this.cerrarModalCrearEvento();
   }
 }

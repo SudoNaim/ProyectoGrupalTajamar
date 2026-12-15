@@ -27,7 +27,7 @@
   font-weight: 700;
   color: #6a746d;
   text-transform: uppercase;
-  padding: 0.25rem 0.25rem;
+  padding: 0.25rem;
 }
 
 .calendar-cell {
@@ -119,6 +119,33 @@
   padding: 0.6rem 0.75rem;
 }
 
+/* Modal para CrearEvento */
+.cf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.cf-modal-dialog {
+  width: 100%;
+  max-width: 900px;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border-radius: var(--radius);
+}
+
+.cf-modal-dialog .cf-crear-evento-wrapper {
+  min-height: auto;
+  padding-block: 0 !important;
+  background-color: transparent;
+}
+
 @media (max-width: 991.98px) {
   .calendar-cell {
     min-height: 84px;
@@ -138,4 +165,16 @@
   .calendar-pill {
     font-size: 0.62rem;
   }
+
+  .cf-modal-backdrop {
+    padding: 0.5rem;
+  }
+}
+
+.cf-modal-dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: 94vh;
+  overflow-y: auto;
+  background: transparent;
 }

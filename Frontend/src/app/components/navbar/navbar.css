@@ -23,7 +23,7 @@ header.cf-navbar.navbar-tajamar {
   gap: 1rem;
 }
 
-/* Botones centrales en formato píldora */
+/* Botones de eventos y trayectos */
 .cf-nav-btn {
   color: var(--color-texto-gris);
   border: none;

@@ -4,7 +4,11 @@
       <h1 class="h3 mb-1">Calendario de eventos</h1>
       <p class="text-muted mb-0">Conferencias con asistencia pública y hackathons con grupos de hasta 4 alumnos.</p>
     </div>
-    <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" disabled>
+    <button
+      type="button"
+      class="btn btn-primary d-inline-flex align-items-center gap-2"
+      (click)="abrirModalCrearEvento()"
+    >
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
       <span>Crear evento</span>
     </button>
@@ -143,4 +147,20 @@
       </aside>
     </div>
   </div>
+  @if (mostrarModalCrearEvento()) {
+    <div
+      class="cf-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Crear nuevo evento"
+      (click)="cerrarModalCrearEvento()"
+    >
+      <div class="cf-modal-dialog" (click)="$event.stopPropagation()">
+        <app-crear-evento
+          (cerrar)="cerrarModalCrearEvento()"
+          (creado)="onEventoCreado()"
+        />
+      </div>
+    </div>
+  }
 </main>

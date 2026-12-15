@@ -1,0 +1,198 @@
+<div class="card cf-modal-card border-0 shadow-lg">
+  <div class="card-body p-3 p-md-4">
+    <!-- Cabecera limpia dentro de la misma card -->
+    <div class="d-flex align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-calendar-plus fs-5 cf-accent-icon" aria-hidden="true"></i>
+        <div>
+          <h1 class="h5 mb-0 fw-bold cf-title">Crear nuevo evento</h1>
+          <p class="mb-0 small text-muted">Conferencia o hackathon para el curso activo</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-light border cf-btn-close"
+        (click)="onCancelar()"
+        aria-label="Cerrar formulario"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="eventoForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="row g-2 g-md-3">
+        <!-- Título -->
+        <div class="col-12 col-md-7">
+          <label for="titulo" class="form-label small fw-semibold mb-1">
+            Título <span class="text-danger">*</span>
+          </label>
+          <input
+            id="titulo"
+            type="text"
+            class="form-control form-control-sm cf-input"
+            formControlName="titulo"
+            placeholder="Ej. Taller de FastAPI y SQL Server"
+            [class.is-invalid]="isInvalid('titulo')"
+          />
+          @if (isInvalid('titulo')) {
+            <div class="invalid-feedback">Introduce un título (máx. 150 caracteres).</div>
+          }
+        </div>
+
+        <!-- Etiqueta -->
+        <div class="col-12 col-md-5">
+          <label for="id_etiqueta" class="form-label small fw-semibold mb-1">
+            Etiqueta / Grupo <span class="text-danger">*</span>
+          </label>
+          <select
+            id="id_etiqueta"
+            class="form-select form-select-sm cf-input"
+            formControlName="id_etiqueta"
+            [class.is-invalid]="isInvalid('id_etiqueta')"
+          >
+            <option [ngValue]="null" disabled>Selecciona una etiqueta</option>
+            @for (etiqueta of etiquetas; track etiqueta.id_etiqueta) {
+              <option [ngValue]="etiqueta.id_etiqueta">{{ etiqueta.nombre }}</option>
+            }
+          </select>
+          @if (isInvalid('id_etiqueta')) {
+            <div class="invalid-feedback">Selecciona una etiqueta.</div>
+          }
+        </div>
+
+        <!-- Tipo de evento -->
+        <div class="col-12 col-md-5">
+          <span class="form-label small fw-semibold d-block mb-1">
+            Tipo <span class="text-danger">*</span>
+          </span>
+          <div class="btn-group w-100" role="group" aria-label="Tipo de evento">
+            <input
+              type="radio"
+              class="btn-check"
+              id="tipoConferencia"
+              formControlName="tipo_evento"
+              value="CONFERENCIA"
+            />
+            <label class="btn btn-sm cf-type-btn" for="tipoConferencia">
+              <i class="bi bi-easel2 me-1" aria-hidden="true"></i>Conferencia
+            </label>
+
+            <input
+              type="radio"
+              class="btn-check"
+              id="tipoHackathon"
+              formControlName="tipo_evento"
+              value="HACKATHON"
+            />
+            <label class="btn btn-sm cf-type-btn" for="tipoHackathon">
+              <i class="bi bi-people me-1" aria-hidden="true"></i>Hackathon
+            </label>
+          </div>
+        </div>
+
+        <!-- Ubicación -->
+        <div class="col-12 col-md-7">
+          <label for="ubicacion" class="form-label small fw-semibold mb-1">Ubicación / Aula</label>
+          <input
+            id="ubicacion"
+            type="text"
+            class="form-control form-control-sm cf-input"
+            formControlName="ubicacion"
+            placeholder="Ej. Salón de Actos, Aula 204"
+          />
+        </div>
+
+        <!-- Fecha inicio -->
+        <div class="col-12 col-sm-6">
+          <label for="fecha_inicio" class="form-label small fw-semibold mb-1">
+            Inicio <span class="text-danger">*</span>
+          </label>
+          <input
+            id="fecha_inicio"
+            type="datetime-local"
+            class="form-control form-control-sm cf-input"
+            formControlName="fecha_inicio"
+            [class.is-invalid]="isInvalid('fecha_inicio')"
+          />
+          @if (isInvalid('fecha_inicio')) {
+            <div class="invalid-feedback">Indica la fecha de inicio.</div>
+          }
+        </div>
+
+        <!-- Fecha fin -->
+        <div class="col-12 col-sm-6">
+          <label for="fecha_fin" class="form-label small fw-semibold mb-1">
+            Fin <span class="text-danger">*</span>
+          </label>
+          <input
+            id="fecha_fin"
+            type="datetime-local"
+            class="form-control form-control-sm cf-input"
+            formControlName="fecha_fin"
+            [class.is-invalid]="isInvalid('fecha_fin') || hasInvalidDateRange()"
+          />
+          @if (isInvalid('fecha_fin')) {
+            <div class="invalid-feedback">Indica la fecha de fin.</div>
+          } @else if (hasInvalidDateRange()) {
+            <div class="invalid-feedback">Debe ser posterior al inicio.</div>
+          }
+        </div>
+
+        <!-- Descripción -->
+        <div class="col-12">
+          <label for="descripcion" class="form-label small fw-semibold mb-1">Descripción</label>
+          <textarea
+            id="descripcion"
+            rows="2"
+            class="form-control form-control-sm cf-input"
+            formControlName="descripcion"
+            placeholder="Temario, ponentes o notas..."
+          ></textarea>
+        </div>
+
+        @if (eventoForm.value.tipo_evento === 'HACKATHON') {
+          <div class="col-12">
+            <div class="small text-muted">
+              <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+              Grupos de hasta 4 miembros con unión directa.
+            </div>
+          </div>
+        }
+
+        @if (errorMensaje) {
+          <div class="col-12">
+            <div class="alert alert-danger py-1 px-2 small mb-0" role="alert">
+              {{ errorMensaje }}
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Acciones -->
+      <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+          (click)="onCancelar()"
+          [disabled]="enviando"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-sm btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1"
+          [disabled]="enviando"
+        >
+          @if (enviando) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Guardando...</span>
+          } @else {
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            <span>Publicar evento</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
