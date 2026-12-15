@@ -2,7 +2,9 @@
   <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
     <div>
       <h1 class="h3 mb-1">Trayectos compartidos</h1>
-      <p class="text-muted mb-0">Unión directa sin reservas. Solo puedes estar en 1 trayecto activo a la vez.</p>
+      <p class="text-muted mb-0">
+        Desplazamientos recurrentes o vinculados a eventos con unión directa y plazas libres calculadas al instante.
+      </p>
     </div>
     <button
       type="button"
@@ -14,128 +16,235 @@
     </button>
   </div>
 
-  <div class="alert alert-light border d-flex align-items-start gap-2 mb-4" role="status">
-    <i class="bi bi-info-circle text-success mt-1" aria-hidden="true"></i>
-    <div class="small">
-      <span class="fw-semibold">No tienes un trayecto activo.</span>
-      Cuando te unas a uno, aquí verás tu estado. Los trayectos completos no se muestran en el listado público.
-    </div>
-  </div>
-
   <div class="card border-0 shadow-sm mb-4">
     <div class="card-body py-3">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex flex-wrap gap-2" aria-label="Filtros de trayectos">
-          <button type="button" class="btn btn-sm filtro-chip activo" disabled>Disponibles ({{ trayectos.length }})</button>
-          <button type="button" class="btn btn-sm filtro-chip" disabled>Recurrentes</button>
-          <button type="button" class="btn btn-sm filtro-chip" disabled>De evento</button>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filtros de trayecto">
+          <button
+            type="button"
+            class="btn btn-sm filtro-chip"
+            [class.activo]="filtroActivo() === 'DISPONIBLES'"
+            [attr.aria-pressed]="filtroActivo() === 'DISPONIBLES'"
+            (click)="seleccionarFiltro('DISPONIBLES')"
+          >
+            Disponibles ({{ disponiblesCount() }})
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm filtro-chip"
+            [class.activo]="filtroActivo() === 'RECURRENTE'"
+            [attr.aria-pressed]="filtroActivo() === 'RECURRENTE'"
+            (click)="seleccionarFiltro('RECURRENTE')"
+          >
+            Recurrentes ({{ recurrentesCount() }})
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm filtro-chip"
+            [class.activo]="filtroActivo() === 'EVENTO'"
+            [attr.aria-pressed]="filtroActivo() === 'EVENTO'"
+            (click)="seleccionarFiltro('EVENTO')"
+          >
+            De evento ({{ eventoCount() }})
+          </button>
         </div>
-        <div class="small text-muted">
-          <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
-          Los pasajeros solo son visibles para miembros del trayecto.
+
+        <div class="d-flex align-items-center gap-2 text-muted small">
+          <i class="bi bi-shield-lock text-success" aria-hidden="true"></i>
+          <span>Los pasajeros solo son visibles para miembros del trayecto.</span>
         </div>
       </div>
     </div>
   </div>
 
   <div class="row g-4">
-    <div class="col-12 col-xl-7">
-      <section class="d-flex flex-column gap-3" aria-label="Listado de trayectos">
-        @for (trayecto of trayectos; track trayecto.idTrayecto) {
-          <article class="card border-0 shadow-sm trayecto-card" [class.seleccionado]="trayecto.idTrayecto === trayectoSeleccionado.idTrayecto">
-            <div class="card-body p-4">
-              <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
-                <div>
-                  <div class="d-flex flex-wrap gap-2 mb-2">
-                    <span class="badge text-bg-light border">{{ trayecto.tipo === 'RECURRENTE' ? 'Recurrente' : 'Evento' }}</span>
-                    <span class="badge text-bg-light border">{{ etiquetaModalidad(trayecto.modalidad) }}</span>
-                    @if (trayecto.divideGastos) {
-                      <span class="badge badge-gasto">Divide gastos</span>
-                    }
+    <div class="col-12 col-xl-8">
+      @if (trayectosFiltrados().length === 0) {
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-5 text-center text-muted">
+            <i class="bi bi-car-front fs-2 d-block mb-2" aria-hidden="true"></i>
+            <p class="mb-0">No hay trayectos que coincidan con este filtro.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="d-flex flex-column gap-3">
+          @for (trayecto of trayectosFiltrados(); track trayecto.idTrayecto) {
+            <article
+              class="card border-0 shadow-sm trayecto-card"
+              [class.seleccionado]="trayectoSeleccionado()?.idTrayecto === trayecto.idTrayecto"
+              (click)="seleccionarTrayecto(trayecto)"
+            >
+              <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+                  <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                      <span
+                        class="badge tipo-badge"
+                        [class.badge-recurrente]="trayecto.tipoTrayecto === 'RECURRENTE'"
+                        [class.badge-evento]="trayecto.tipoTrayecto === 'EVENTO'"
+                      >
+                        {{ trayecto.tipoTrayecto === 'RECURRENTE' ? 'Recurrente' : 'De evento' }}
+                      </span>
+                      <span class="badge text-bg-light border">{{ etiquetaModalidad(trayecto.modalidad) }}</span>
+                      @if (trayecto.divideGastos) {
+                        <span class="badge badge-gastos">Divide gastos</span>
+                      }
+                    </div>
+                    <h2 class="h6 mb-0">
+                      {{ trayecto.origen }} <i class="bi bi-arrow-right mx-1 text-muted" aria-hidden="true"></i> {{ trayecto.destino }}
+                    </h2>
                   </div>
-                  <h2 class="h5 mb-1 ruta-titulo">
-                    <span>{{ trayecto.origen }}</span>
-                    <i class="bi bi-arrow-right mx-2 text-muted" aria-hidden="true"></i>
-                    <span>{{ trayecto.destino }}</span>
-                  </h2>
-                  <p class="small text-muted mb-0">Conductor: {{ trayecto.conductor }}</p>
-                </div>
-                <div class="text-end">
-                  <p class="fw-semibold mb-0">{{ trayecto.horaSalida }}</p>
-                  <p class="small text-muted mb-0">{{ trayecto.fecha }}</p>
-                </div>
-              </div>
 
-              <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex flex-wrap align-items-center gap-3 small">
-                  <span class="plazas-badge">
-                    <i class="bi bi-people me-1" aria-hidden="true"></i>
-                    {{ plazasDisponibles(trayecto) }} plazas disponibles
-                  </span>
-                  <span class="text-muted">{{ trayecto.plazasOcupadas }}/{{ trayecto.plazasTotales }} ocupadas</span>
+                  <div class="text-end">
+                    <span class="badge badge-plazas">
+                      {{ plazasDisponibles(trayecto) }}/{{ trayecto.plazasTotales }} plazas libres
+                    </span>
+                  </div>
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" disabled>Unirse al trayecto</button>
+
+                <div class="row g-2 small text-muted mb-3">
+                  <div class="col-sm-6">
+                    <i class="bi bi-person-badge me-1" aria-hidden="true"></i>
+                    Conductor: <strong class="text-dark">{{ trayecto.conductorNombre }}</strong> ({{ trayecto.conductorCurso }})
+                  </div>
+                  <div class="col-sm-6">
+                    <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                    {{ trayecto.fechaHoraSalida }}
+                  </div>
+                  @if (trayecto.tipoTrayecto === 'RECURRENTE' && trayecto.diasRecurrencia.length > 0) {
+                    <div class="col-12">
+                      <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
+                      Días: {{ formatearDias(trayecto.diasRecurrencia) }}
+                    </div>
+                  }
+                  @if (trayecto.tipoTrayecto === 'EVENTO' && trayecto.tituloEvento) {
+                    <div class="col-12">
+                      <i class="bi bi-pin-angle me-1" aria-hidden="true"></i>
+                      Evento asociado: <strong class="text-dark">{{ trayecto.tituloEvento }}</strong>
+                    </div>
+                  }
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                  <span class="small text-muted">
+                    <i class="bi bi-eye-slash me-1" aria-hidden="true"></i>
+                    Pasajeros ocultos hasta unirte
+                  </span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    [disabled]="plazasDisponibles(trayecto) <= 0 || trayecto.estadoAdministrativo !== 'ACTIVO'"
+                    (click)="$event.stopPropagation(); unirseATrayecto(trayecto)"
+                  >
+                    Unirse al trayecto
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        }
-      </section>
+            </article>
+          }
+        </div>
+      }
     </div>
 
-    <div class="col-12 col-xl-5">
+    <div class="col-12 col-xl-4">
       <aside class="card border-0 shadow-sm h-100">
-        <div class="card-body p-0 d-flex flex-column">
-          <div class="p-4 border-bottom">
-            <p class="text-uppercase small fw-semibold text-muted mb-2">Detalle del trayecto</p>
-            <h2 class="h5 mb-1">{{ trayectoSeleccionado.origen }} → {{ trayectoSeleccionado.destino }}</h2>
-            <p class="small text-muted mb-0">{{ trayectoSeleccionado.fecha }} · {{ trayectoSeleccionado.horaSalida }} · {{ etiquetaModalidad(trayectoSeleccionado.modalidad) }}</p>
-          </div>
+        <div class="card-body p-4">
+          <p class="text-uppercase small fw-semibold text-muted mb-2">Detalle del trayecto</p>
 
-          <div class="mapa-placeholder">
-            <div class="mapa-placeholder-inner">
-              <i class="bi bi-map" aria-hidden="true"></i>
-              <p class="fw-semibold mb-1">Mapa de ruta (Leaflet / OpenStreetMap)</p>
-              <p class="small text-muted mb-0">Vista previa del prototipo. Aquí se mostrará la ruta origen-destino.</p>
-            </div>
-          </div>
+          @if (trayectoSeleccionado(); as sel) {
+            <h2 class="h5 mb-2">{{ sel.origen }} → {{ sel.destino }}</h2>
 
-          <div class="p-4">
-            <dl class="row small mb-3">
-              <dt class="col-5 text-muted">Conductor</dt>
-              <dd class="col-7">{{ trayectoSeleccionado.conductor }}</dd>
-              <dt class="col-5 text-muted">Plazas</dt>
-              <dd class="col-7">{{ plazasDisponibles(trayectoSeleccionado) }} disponibles de {{ trayectoSeleccionado.plazasTotales }}</dd>
-              <dt class="col-5 text-muted">Gastos</dt>
-              <dd class="col-7">{{ trayectoSeleccionado.divideGastos ? 'Se dividen' : 'No se dividen' }}</dd>
-            </dl>
-
-            <div class="mb-3">
-              <p class="small fw-semibold mb-1">Reglas / descripción</p>
-              <p class="small text-muted mb-0">{{ trayectoSeleccionado.descripcion }}</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span
+                class="badge tipo-badge"
+                [class.badge-recurrente]="sel.tipoTrayecto === 'RECURRENTE'"
+                [class.badge-evento]="sel.tipoTrayecto === 'EVENTO'"
+              >
+                {{ sel.tipoTrayecto === 'RECURRENTE' ? 'Recurrente' : 'De evento' }}
+              </span>
+              <span class="badge text-bg-light border">{{ etiquetaModalidad(sel.modalidad) }}</span>
+              <span class="badge text-bg-light border">
+                {{ plazasDisponibles(sel) }}/{{ sel.plazasTotales }} libres
+              </span>
             </div>
 
-            <div class="privacy-note small">
+            <ul class="list-unstyled small mb-3">
+              <li class="mb-2">
+                <i class="bi bi-person me-2 text-muted" aria-hidden="true"></i>
+                {{ sel.conductorNombre }} · {{ sel.conductorCurso }}
+              </li>
+              <li class="mb-2">
+                <i class="bi bi-clock me-2 text-muted" aria-hidden="true"></i>
+                Salida: {{ sel.fechaHoraSalida }}
+              </li>
+              @if (sel.fechaHoraRegreso) {
+                <li class="mb-2">
+                  <i class="bi bi-arrow-return-left me-2 text-muted" aria-hidden="true"></i>
+                  Regreso: {{ sel.fechaHoraRegreso }}
+                </li>
+              }
+              @if (sel.descripcionReglas) {
+                <li class="text-muted">{{ sel.descripcionReglas }}</li>
+              }
+            </ul>
+
+            <hr>
+
+            <div class="privacy-note small mb-3">
               <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
-              Privacidad: los pasajeros del trayecto no son visibles hasta que te unas al grupo.
+              Por privacidad, la lista de pasajeros solo se muestra al conductor o a pasajeros ya unidos al trayecto.
             </div>
-          </div>
+
+            <button
+              type="button"
+              class="btn btn-primary w-100"
+              [disabled]="plazasDisponibles(sel) <= 0 || sel.estadoAdministrativo !== 'ACTIVO'"
+              (click)="unirseATrayecto(sel)"
+            >
+              Unirse directamente
+            </button>
+          } @else {
+            <p class="text-muted small mb-0">Selecciona un trayecto para ver su información.</p>
+          }
         </div>
       </aside>
     </div>
   </div>
+
   @if (mostrarModalCrearTrayecto()) {
     <div
       class="cf-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Publicar trayecto"
+      aria-label="Publicar nuevo trayecto"
       (click)="cerrarModalCrearTrayecto()"
     >
       <div class="cf-modal-dialog" (click)="$event.stopPropagation()">
-        <app-crear-trayecto
-          (cerrar)="cerrarModalCrearTrayecto()"
-          (creado)="onTrayectoCreado($event)"
-        />
+        <div class="card border-0 shadow">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 mb-0">Publicar trayecto</h2>
+              <button
+                type="button"
+                class="btn-close"
+                aria-label="Cerrar"
+                (click)="cerrarModalCrearTrayecto()"
+              ></button>
+            </div>
+            <p class="text-muted small mb-3">
+              Conecta aquí tu formulario de creación de trayecto (origen/destino con Leaflet/OSM, recurrencia o evento).
+            </p>
+            <div class="d-flex justify-content-end gap-2">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="cerrarModalCrearTrayecto()"
+              >
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   }

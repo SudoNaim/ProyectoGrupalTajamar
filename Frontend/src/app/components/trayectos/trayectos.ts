@@ -1,77 +1,181 @@
-﻿import { Component, signal } from '@angular/core';
-import { CrearTrayecto, TrayectoFormPayload } from '../crear-trayecto/crear-trayecto'; // ajusta la ruta si hace falta
+﻿import { Component, computed, signal } from '@angular/core';
 
 type TipoTrayecto = 'RECURRENTE' | 'EVENTO';
-type Modalidad = 'SOLO_IDA' | 'SOLO_VUELTA' | 'IDA_Y_VUELTA';
+type ModalidadTrayecto = 'SOLO_IDA' | 'SOLO_VUELTA' | 'IDA_Y_VUELTA';
+type EstadoAdministrativoTrayecto = 'ACTIVO' | 'CANCELADO';
+type FiltroTrayecto = 'DISPONIBLES' | TipoTrayecto;
 
 interface Trayecto {
   idTrayecto: number;
-  conductor: string;
+  conductorIdCursoTajamar: number;
+  conductorNombre: string;
+  conductorCurso: string;
+  tipoTrayecto: TipoTrayecto;
+  modalidad: ModalidadTrayecto;
   origen: string;
   destino: string;
-  fecha: string;
-  horaSalida: string;
-  tipo: TipoTrayecto;
-  modalidad: Modalidad;
+  fechaHoraSalida: string;
+  fechaHoraRegreso?: string;
+  diasRecurrencia: number[]; // 1=Lun .. 7=Dom
+  tituloEvento?: string;
   plazasTotales: number;
   plazasOcupadas: number;
   divideGastos: boolean;
-  descripcion: string;
+  descripcionReglas?: string;
+  estadoAdministrativo: EstadoAdministrativoTrayecto;
 }
 
+const NOMBRES_DIA: Record<number, string> = {
+  1: 'Lun',
+  2: 'Mar',
+  3: 'Mié',
+  4: 'Jue',
+  5: 'Vie',
+  6: 'Sáb',
+  7: 'Dom',
+};
+
 @Component({
-  imports: [CrearTrayecto],
   selector: 'app-trayectos',
   styleUrl: './trayectos.css',
   templateUrl: './trayectos.html',
 })
 export class Trayectos {
   readonly mostrarModalCrearTrayecto = signal(false);
+  readonly filtroActivo = signal<FiltroTrayecto>('DISPONIBLES');
 
-  readonly trayectos: Trayecto[] = [
+  readonly trayectos = signal<Trayecto[]>([
     {
       idTrayecto: 1,
-      conductor: 'Laura Martín (ID 1020)',
-      origen: 'Alcorcón Central',
-      destino: 'Campus Tajamar',
-      fecha: 'Lun-Vie',
-      horaSalida: '07:30',
-      tipo: 'RECURRENTE',
+      conductorIdCursoTajamar: 1042,
+      conductorNombre: 'Ana López',
+      conductorCurso: '2º DAM',
+      tipoTrayecto: 'RECURRENTE',
       modalidad: 'IDA_Y_VUELTA',
-      plazasTotales: 4,
-      plazasOcupadas: 2,
+      origen: 'Fuenlabrada Central',
+      destino: 'Tajamar (C/ Pío Felipe, 12)',
+      fechaHoraSalida: '08:00',
+      fechaHoraRegreso: '14:30',
+      diasRecurrencia: [1, 2, 3, 4, 5],
+      plazasTotales: 3,
+      plazasOcupadas: 1,
       divideGastos: true,
-      descripcion: 'Salida puntual. Se comparte gasolina (aprox. 2€/día).',
+      descripcionReglas: 'Puntualidad a la salida. Compartimos gastos de gasolina.',
+      estadoAdministrativo: 'ACTIVO',
     },
     {
       idTrayecto: 2,
-      conductor: 'Pedro Sánchez (ID 1033)',
-      origen: 'Getafe',
-      destino: 'Campus Tajamar',
-      fecha: '18 dic 2026',
-      horaSalida: '08:15',
-      tipo: 'EVENTO',
+      conductorIdCursoTajamar: 1045,
+      conductorNombre: 'Carlos Ruiz',
+      conductorCurso: 'FP Informática',
+      tipoTrayecto: 'EVENTO',
       modalidad: 'SOLO_IDA',
-      plazasTotales: 3,
-      plazasOcupadas: 1,
+      origen: 'Atocha Renfe',
+      destino: 'Tajamar - Lab 2',
+      fechaHoraSalida: '18 dic 2026 · 08:30',
+      diasRecurrencia: [],
+      tituloEvento: 'Hackathon CampusFlow',
+      plazasTotales: 4,
+      plazasOcupadas: 2,
       divideGastos: false,
-      descripcion: 'Trayecto puntual para el Hackathon CampusFlow.',
+      descripcionReglas: 'Llegamos antes del inicio del hackathon.',
+      estadoAdministrativo: 'ACTIVO',
     },
-  ];
+    {
+      idTrayecto: 3,
+      conductorIdCursoTajamar: 1051,
+      conductorNombre: 'Marta Díaz',
+      conductorCurso: '2º DAM',
+      tipoTrayecto: 'RECURRENTE',
+      modalidad: 'SOLO_IDA',
+      origen: 'Conde de Casal',
+      destino: 'Tajamar (C/ Pío Felipe, 12)',
+      fechaHoraSalida: '08:15',
+      diasRecurrencia: [1, 3, 5],
+      plazasTotales: 3,
+      plazasOcupadas: 3, // Sin plazas libres -> no aparece en "Disponibles"
+      divideGastos: true,
+      estadoAdministrativo: 'ACTIVO',
+    },
+  ]);
 
-  trayectoSeleccionado: Trayecto = this.trayectos[0];
+  readonly trayectoSeleccionado = signal<Trayecto | null>(this.trayectos()[0] ?? null);
 
-  plazasDisponibles(t: Trayecto): number {
-    return t.plazasTotales - t.plazasOcupadas;
+  /** Trayectos activos y con plazas libres */
+  readonly trayectosDisponibles = computed(() =>
+    this.trayectos().filter(
+      (t) => t.estadoAdministrativo === 'ACTIVO' && t.plazasTotales - t.plazasOcupadas > 0
+    )
+  );
+
+  readonly disponiblesCount = computed(() => this.trayectosDisponibles().length);
+
+  readonly recurrentesCount = computed(
+    () =>
+      this.trayectos().filter(
+        (t) => t.estadoAdministrativo === 'ACTIVO' && t.tipoTrayecto === 'RECURRENTE'
+      ).length
+  );
+
+  readonly eventoCount = computed(
+    () =>
+      this.trayectos().filter(
+        (t) => t.estadoAdministrativo === 'ACTIVO' && t.tipoTrayecto === 'EVENTO'
+      ).length
+  );
+
+  readonly trayectosFiltrados = computed<Trayecto[]>(() => {
+    const filtro = this.filtroActivo();
+    if (filtro === 'DISPONIBLES') {
+      return this.trayectosDisponibles();
+    }
+    return this.trayectos().filter(
+      (t) => t.estadoAdministrativo === 'ACTIVO' && t.tipoTrayecto === filtro
+    );
+  });
+
+  seleccionarFiltro(filtro: FiltroTrayecto): void {
+    this.filtroActivo.set(filtro);
   }
 
-  etiquetaModalidad(m: Modalidad): string {
-    const map: Record<Modalidad, string> = {
-      SOLO_IDA: 'Solo ida',
-      SOLO_VUELTA: 'Solo vuelta',
-      IDA_Y_VUELTA: 'Ida y vuelta',
-    };
-    return map[m];
+  seleccionarTrayecto(trayecto: Trayecto): void {
+    this.trayectoSeleccionado.set(trayecto);
+  }
+
+  plazasDisponibles(trayecto: Trayecto): number {
+    return Math.max(0, trayecto.plazasTotales - trayecto.plazasOcupadas);
+  }
+
+  etiquetaModalidad(modalidad: ModalidadTrayecto): string {
+    switch (modalidad) {
+      case 'SOLO_IDA':
+        return 'Solo ida';
+      case 'SOLO_VUELTA':
+        return 'Solo vuelta';
+      case 'IDA_Y_VUELTA':
+        return 'Ida y vuelta';
+    }
+  }
+
+  formatearDias(dias: number[]): string {
+    return dias.map((d) => NOMBRES_DIA[d] ?? '').filter(Boolean).join(', ');
+  }
+
+  unirseATrayecto(trayecto: Trayecto): void {
+    if (this.plazasDisponibles(trayecto) <= 0 || trayecto.estadoAdministrativo !== 'ACTIVO') {
+      return;
+    }
+
+    this.trayectos.update((lista) =>
+      lista.map((item) =>
+        item.idTrayecto === trayecto.idTrayecto
+          ? { ...item, plazasOcupadas: item.plazasOcupadas + 1 }
+          : item
+      )
+    );
+
+    const actualizado = this.trayectos().find((t) => t.idTrayecto === trayecto.idTrayecto) ?? null;
+    this.trayectoSeleccionado.set(actualizado);
   }
 
   abrirModalCrearTrayecto(): void {
@@ -80,46 +184,5 @@ export class Trayectos {
 
   cerrarModalCrearTrayecto(): void {
     this.mostrarModalCrearTrayecto.set(false);
-  }
-
-  onTrayectoCreado(payload: TrayectoFormPayload): void {
-    const fechaFormateada =
-      payload.tipo_trayecto === 'RECURRENTE'
-        ? this.formatearDias(payload.dias_recurrencia)
-        : payload.fecha_hora_salida.slice(0, 10);
-
-    const horaSalida = payload.fecha_hora_salida.slice(11, 16) || '08:00';
-
-    const nuevoTrayecto: Trayecto = {
-      idTrayecto: Date.now(),
-      conductor: 'Tú (sesión activa)',
-      origen: payload.origen.direccion_texto,
-      destino: payload.destino.direccion_texto,
-      fecha: fechaFormateada,
-      horaSalida,
-      tipo: payload.tipo_trayecto,
-      modalidad: payload.modalidad,
-      plazasTotales: payload.plazas_totales,
-      plazasOcupadas: 0,
-      divideGastos: payload.divide_gastos,
-      descripcion: payload.descripcion_reglas ?? 'Sin reglas adicionales.',
-    };
-
-    this.trayectos.unshift(nuevoTrayecto);
-    this.trayectoSeleccionado = nuevoTrayecto;
-    this.cerrarModalCrearTrayecto();
-  }
-
-  private formatearDias(dias: number[]): string {
-    const nombres: Record<number, string> = {
-      1: 'Lun',
-      2: 'Mar',
-      3: 'Mié',
-      4: 'Jue',
-      5: 'Vie',
-      6: 'Sáb',
-      7: 'Dom',
-    };
-    return dias.map((d) => nombres[d]).filter(Boolean).join(', ') || 'Recurrente';
   }
 }
