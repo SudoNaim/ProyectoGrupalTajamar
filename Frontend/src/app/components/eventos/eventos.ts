@@ -1,4 +1,4 @@
-﻿import { Component, signal } from '@angular/core';
+﻿import { Component, computed, signal } from '@angular/core';
 import { CrearEvento } from '../crear-evento/crear-evento';
 
 type TipoEvento = 'CONFERENCIA' | 'HACKATHON';
@@ -19,9 +19,11 @@ interface GrupoHackathon {
 interface Evento {
   idEvento: number;
   titulo: string;
+  tituloCorto: string;
   tipo: TipoEvento;
   etiqueta: string;
-  fecha: string;
+  fechaInicio: string; // 'YYYY-MM-DDTHH:mm:ss'
+  fecha: string;       // Texto legible para el inspector
   hora: string;
   ubicacion: string;
   descripcion: string;
@@ -29,11 +31,19 @@ interface Evento {
   grupos: GrupoHackathon[];
 }
 
+interface EventoCalendarioItem {
+  idEvento: number;
+  tipo: TipoEvento;
+  titulo: string;
+  fechaInicio: string;
+}
+
 interface DiaCalendario {
+  fechaIso: string; // 'YYYY-MM-DD'
   numero: number;
   fueraDeMes: boolean;
   esHoy: boolean;
-  eventos: { idEvento: number; tipo: TipoEvento; titulo: string }[];
+  eventos: EventoCalendarioItem[];
 }
 
 @Component({
@@ -44,15 +54,38 @@ interface DiaCalendario {
 })
 export class Eventos {
   readonly mostrarModalCrearEvento = signal(false);
-  readonly filtroActivo: FiltroEvento = 'TODOS';
+  readonly filtroActivo = signal<FiltroEvento>('TODOS');
+
+  // Mes visible en el calendario (año + mes, día 1)
+  readonly mesActual = signal<Date>(new Date(2026, 11, 1));
+
   readonly diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
-  readonly eventos: Evento[] = [
+  readonly eventos = signal<Evento[]>([
+    {
+      idEvento: 4,
+      titulo: 'Workshop Introducción a TypeScript y Angular',
+      tituloCorto: 'Workshop TS',
+      tipo: 'CONFERENCIA',
+      etiqueta: '2º DAM',
+      fechaInicio: '2026-11-20T16:00:00',
+      fecha: '20 nov 2026',
+      hora: '16:00 - 17:30',
+      ubicacion: 'Aula 4',
+      descripcion: 'Sesión práctica ya celebrada sobre tipado estricto y señales en Angular.',
+      asistentes: [
+        { idCursoTajamar: 1042, nombre: 'Ana López' },
+        { idCursoTajamar: 1051, nombre: 'Marta Díaz' },
+      ],
+      grupos: [],
+    },
     {
       idEvento: 1,
       titulo: 'Charla IA aplicada al desarrollo',
+      tituloCorto: 'Charla IA',
       tipo: 'CONFERENCIA',
       etiqueta: '2º DAM',
+      fechaInicio: '2026-12-15T17:00:00',
       fecha: '15 dic 2026',
       hora: '17:00 - 18:30',
       ubicacion: 'Aula Magna',
@@ -67,8 +100,10 @@ export class Eventos {
     {
       idEvento: 2,
       titulo: 'Hackathon CampusFlow',
+      tituloCorto: 'Hackathon',
       tipo: 'HACKATHON',
       etiqueta: 'FP Informática',
+      fechaInicio: '2026-12-18T09:00:00',
       fecha: '18 dic 2026',
       hora: '09:00 - 20:00',
       ubicacion: 'Lab 2',
@@ -97,54 +132,136 @@ export class Eventos {
         },
       ],
     },
-  ];
+    {
+      idEvento: 3,
+      titulo: 'Taller Git & CI/CD en equipos',
+      tituloCorto: 'Taller Git',
+      tipo: 'CONFERENCIA',
+      etiqueta: '1º DAW',
+      fechaInicio: '2027-01-14T16:30:00',
+      fecha: '14 ene 2027',
+      hora: '16:30 - 18:00',
+      ubicacion: 'Salón de Actos',
+      descripcion: 'Flujos de trabajo con ramas, pull requests y pipelines automatizados.',
+      asistentes: [{ idCursoTajamar: 1070, nombre: 'Sofía Navarro' }],
+      grupos: [],
+    },
+  ]);
 
-  readonly eventoSeleccionado: Evento = this.eventos[0];
+  readonly eventoSeleccionado = signal<Evento>(this.eventos()[1]);
 
-  readonly calendario: DiaCalendario[] = [
-    { numero: 30, fueraDeMes: true, esHoy: false, eventos: [] },
-    { numero: 1, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 2, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 3, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 4, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 5, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 6, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 7, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 8, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 9, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 10, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 11, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 12, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 13, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 14, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 15, fueraDeMes: false, esHoy: true, eventos: [{ idEvento: 1, tipo: 'CONFERENCIA', titulo: 'Charla IA' }] },
-    { numero: 16, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 17, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 18, fueraDeMes: false, esHoy: false, eventos: [{ idEvento: 2, tipo: 'HACKATHON', titulo: 'Hackathon' }] },
-    { numero: 19, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 20, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 21, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 22, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 23, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 24, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 25, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 26, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 27, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 28, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 29, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 30, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 31, fueraDeMes: false, esHoy: false, eventos: [] },
-    { numero: 1, fueraDeMes: true, esHoy: false, eventos: [] },
-    { numero: 2, fueraDeMes: true, esHoy: false, eventos: [] },
-    { numero: 3, fueraDeMes: true, esHoy: false, eventos: [] },
-  ];
+  readonly etiquetaMesActual = computed(() => {
+    const fecha = this.mesActual();
+    const texto = fecha.toLocaleDateString('es-ES', {
+      month: 'long',
+      year: 'numeric',
+    });
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  });
 
-  get conferenciasCount(): number {
-    return this.eventos.filter((e) => e.tipo === 'CONFERENCIA').length;
+  readonly totalEventosCount = computed(() => this.eventos().length);
+
+  readonly conferenciasCount = computed(
+    () => this.eventos().filter((e) => e.tipo === 'CONFERENCIA').length
+  );
+
+  readonly hackathonsCount = computed(
+    () => this.eventos().filter((e) => e.tipo === 'HACKATHON').length
+  );
+
+  readonly diasDelMes = computed<DiaCalendario[]>(() => {
+    const base = this.mesActual();
+    const anio = base.getFullYear();
+    const mes = base.getMonth();
+    const filtro = this.filtroActivo();
+
+    const eventosFiltrados =
+      filtro === 'TODOS'
+        ? this.eventos()
+        : this.eventos().filter((e) => e.tipo === filtro);
+
+    const eventosPorDia = new Map<string, EventoCalendarioItem[]>();
+    for (const ev of eventosFiltrados) {
+      const claveDia = ev.fechaInicio.slice(0, 10);
+      const lista = eventosPorDia.get(claveDia) ?? [];
+      lista.push({
+        idEvento: ev.idEvento,
+        tipo: ev.tipo,
+        titulo: ev.tituloCorto || ev.titulo,
+        fechaInicio: ev.fechaInicio,
+      });
+      eventosPorDia.set(claveDia, lista);
+    }
+
+    const primerDiaSemana = new Date(anio, mes, 1).getDay();
+    const offsetInicio = primerDiaSemana === 0 ? 6 : primerDiaSemana - 1;
+
+    const totalDiasMes = new Date(anio, mes + 1, 0).getDate();
+    const totalDiasMesAnterior = new Date(anio, mes, 0).getDate();
+
+    const totalCeldas = 42;
+    const hoyIso = this.formatearFechaIso(new Date());
+    const celdas: DiaCalendario[] = [];
+
+    for (let i = 0; i < totalCeldas; i++) {
+      let fechaCelda: Date;
+      let fueraDeMes = false;
+
+      if (i < offsetInicio) {
+        const diaNum = totalDiasMesAnterior - offsetInicio + 1 + i;
+        fechaCelda = new Date(anio, mes - 1, diaNum);
+        fueraDeMes = true;
+      } else if (i < offsetInicio + totalDiasMes) {
+        const diaNum = i - offsetInicio + 1;
+        fechaCelda = new Date(anio, mes, diaNum);
+      } else {
+        const diaNum = i - (offsetInicio + totalDiasMes) + 1;
+        fechaCelda = new Date(anio, mes + 1, diaNum);
+        fueraDeMes = true;
+      }
+
+      const fechaIso = this.formatearFechaIso(fechaCelda);
+
+      celdas.push({
+        fechaIso,
+        numero: fechaCelda.getDate(),
+        fueraDeMes,
+        esHoy: fechaIso === hoyIso,
+        eventos: eventosPorDia.get(fechaIso) ?? [],
+      });
+    }
+
+    return celdas;
+  });
+
+  mesAnterior(): void {
+    const actual = this.mesActual();
+    this.mesActual.set(new Date(actual.getFullYear(), actual.getMonth() - 1, 1));
   }
 
-  get hackathonsCount(): number {
-    return this.eventos.filter((e) => e.tipo === 'HACKATHON').length;
+  mesSiguiente(): void {
+    const actual = this.mesActual();
+    this.mesActual.set(new Date(actual.getFullYear(), actual.getMonth() + 1, 1));
+  }
+
+  irAMesActual(): void {
+    const hoy = new Date();
+    this.mesActual.set(new Date(hoy.getFullYear(), hoy.getMonth(), 1));
+  }
+
+  seleccionarFiltro(filtro: FiltroEvento): void {
+    this.filtroActivo.set(filtro);
+  }
+
+  seleccionarEventoPorId(idEvento: number): void {
+    const encontrado = this.eventos().find((e) => e.idEvento === idEvento);
+    if (encontrado) {
+      this.eventoSeleccionado.set(encontrado);
+    }
+  }
+
+  esEventoPasado(fechaInicioIso: string): boolean {
+    return new Date(fechaInicioIso).getTime() < Date.now();
   }
 
   plazasLibres(grupo: GrupoHackathon): number {
@@ -160,7 +277,13 @@ export class Eventos {
   }
 
   onEventoCreado(): void {
-    // Aquí refrescarías la lista/calendario cuando conectes el backend o mock
     this.cerrarModalCrearEvento();
+  }
+
+  private formatearFechaIso(fecha: Date): string {
+    const y = fecha.getFullYear();
+    const m = String(fecha.getMonth() + 1).padStart(2, '0');
+    const d = String(fecha.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 }

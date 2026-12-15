@@ -17,14 +17,68 @@
   <div class="card border-0 shadow-sm mb-4">
     <div class="card-body py-3">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex flex-wrap gap-2" aria-label="Filtros de evento">
-          <button type="button" class="btn btn-sm filtro-chip activo" disabled>Todos ({{ eventos.length }})</button>
-          <button type="button" class="btn btn-sm filtro-chip" disabled>Conferencias ({{ conferenciasCount }})</button>
-          <button type="button" class="btn btn-sm filtro-chip" disabled>Hackathons ({{ hackathonsCount }})</button>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filtros de evento">
+          <button
+            type="button"
+            class="btn btn-sm filtro-chip"
+            [class.activo]="filtroActivo() === 'TODOS'"
+            [attr.aria-pressed]="filtroActivo() === 'TODOS'"
+            (click)="seleccionarFiltro('TODOS')"
+          >
+            Todos ({{ totalEventosCount() }})
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm filtro-chip"
+            [class.activo]="filtroActivo() === 'CONFERENCIA'"
+            [attr.aria-pressed]="filtroActivo() === 'CONFERENCIA'"
+            (click)="seleccionarFiltro('CONFERENCIA')"
+          >
+            Conferencias ({{ conferenciasCount() }})
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm filtro-chip"
+            [class.activo]="filtroActivo() === 'HACKATHON'"
+            [attr.aria-pressed]="filtroActivo() === 'HACKATHON'"
+            (click)="seleccionarFiltro('HACKATHON')"
+          >
+            Hackathons ({{ hackathonsCount() }})
+          </button>
         </div>
-        <div class="d-flex align-items-center gap-2 text-muted small">
-          <span class="fw-semibold text-dark">Diciembre 2026</span>
-          <span class="badge text-bg-light border">Vista prototipo</span>
+
+        <div class="d-flex flex-wrap align-items-center gap-3 ms-auto">
+          <div class="d-flex align-items-center gap-2">
+            <span class="mes-etiqueta fw-semibold text-dark">{{ etiquetaMesActual() }}</span>
+          </div>
+
+          <div class="btn-group" role="group" aria-label="Navegación de meses">
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              aria-label="Mes anterior"
+              title="Mes anterior"
+              (click)="mesAnterior()"
+            >
+              <i class="bi bi-chevron-left" aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              (click)="irAMesActual()"
+            >
+              Hoy
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              aria-label="Mes siguiente"
+              title="Mes siguiente"
+              (click)="mesSiguiente()"
+            >
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -40,16 +94,28 @@
             }
           </div>
           <div class="calendar-grid">
-            @for (dia of calendario; track $index) {
-              <div class="calendar-cell" [class.fuera-mes]="dia.fueraDeMes" [class.hoy]="dia.esHoy">
+            @for (dia of diasDelMes(); track dia.fechaIso) {
+              <div
+                class="calendar-cell"
+                [class.fuera-mes]="dia.fueraDeMes"
+                [class.hoy]="dia.esHoy"
+              >
                 <div class="d-flex justify-content-between align-items-start">
                   <span class="calendar-day-number">{{ dia.numero }}</span>
                 </div>
                 <div class="calendar-events">
                   @for (ev of dia.eventos; track ev.idEvento) {
-                    <span class="calendar-pill" [class.pill-hackathon]="ev.tipo === 'HACKATHON'" [class.pill-conferencia]="ev.tipo === 'CONFERENCIA'">
+                    <button
+                      type="button"
+                      class="calendar-pill border-0 text-start"
+                      [class.pill-hackathon]="ev.tipo === 'HACKATHON'"
+                      [class.pill-conferencia]="ev.tipo === 'CONFERENCIA'"
+                      [class.evento-pasado]="esEventoPasado(ev.fechaInicio)"
+                      [class.pill-seleccionada]="eventoSeleccionado().idEvento === ev.idEvento"
+                      (click)="seleccionarEventoPorId(ev.idEvento)"
+                    >
                       {{ ev.titulo }}
-                    </span>
+                    </button>
                   }
                 </div>
               </div>
@@ -64,33 +130,44 @@
         <div class="card-body p-4">
           <p class="text-uppercase small fw-semibold text-muted mb-2">Detalle del evento</p>
           <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
-            <h2 class="h5 mb-0">{{ eventoSeleccionado.titulo }}</h2>
-            <span class="badge tipo-badge" [class.badge-conferencia]="eventoSeleccionado.tipo === 'CONFERENCIA'" [class.badge-hackathon]="eventoSeleccionado.tipo === 'HACKATHON'">
-              {{ eventoSeleccionado.tipo === 'CONFERENCIA' ? 'Conferencia' : 'Hackathon' }}
+            <h2 class="h5 mb-0">{{ eventoSeleccionado().titulo }}</h2>
+            <span
+              class="badge tipo-badge"
+              [class.badge-conferencia]="eventoSeleccionado().tipo === 'CONFERENCIA'"
+              [class.badge-hackathon]="eventoSeleccionado().tipo === 'HACKATHON'"
+            >
+              {{ eventoSeleccionado().tipo === 'CONFERENCIA' ? 'Conferencia' : 'Hackathon' }}
             </span>
           </div>
 
           <div class="d-flex flex-wrap gap-2 mb-3">
-            <span class="badge text-bg-light border">{{ eventoSeleccionado.etiqueta }}</span>
-            <span class="badge text-bg-light border">{{ eventoSeleccionado.fecha }}</span>
+            <span class="badge text-bg-light border">{{ eventoSeleccionado().etiqueta }}</span>
+            <span class="badge text-bg-light border">{{ eventoSeleccionado().fecha }}</span>
+            @if (esEventoPasado(eventoSeleccionado().fechaInicio)) {
+              <span class="badge text-bg-secondary">Pasado</span>
+            }
           </div>
 
           <ul class="list-unstyled small mb-3">
-            <li class="mb-2"><i class="bi bi-clock me-2 text-muted" aria-hidden="true"></i>{{ eventoSeleccionado.hora }}</li>
-            <li class="mb-2"><i class="bi bi-geo-alt me-2 text-muted" aria-hidden="true"></i>{{ eventoSeleccionado.ubicacion }}</li>
-            <li class="text-muted">{{ eventoSeleccionado.descripcion }}</li>
+            <li class="mb-2">
+              <i class="bi bi-clock me-2 text-muted" aria-hidden="true"></i>{{ eventoSeleccionado().hora }}
+            </li>
+            <li class="mb-2">
+              <i class="bi bi-geo-alt me-2 text-muted" aria-hidden="true"></i>{{ eventoSeleccionado().ubicacion }}
+            </li>
+            <li class="text-muted">{{ eventoSeleccionado().descripcion }}</li>
           </ul>
 
           <hr>
 
-          @if (eventoSeleccionado.tipo === 'CONFERENCIA') {
+          @if (eventoSeleccionado().tipo === 'CONFERENCIA') {
             <div class="d-flex align-items-center justify-content-between mb-2">
               <h3 class="h6 mb-0">Asistentes</h3>
-              <span class="small text-muted">{{ eventoSeleccionado.asistentes.length }} apuntados</span>
+              <span class="small text-muted">{{ eventoSeleccionado().asistentes.length }} apuntados</span>
             </div>
             <p class="small text-muted">La asistencia es pública para todos los usuarios.</p>
             <ul class="list-group list-group-flush mb-3">
-              @for (asistente of eventoSeleccionado.asistentes; track asistente.idCursoTajamar) {
+              @for (asistente of eventoSeleccionado().asistentes; track asistente.idCursoTajamar) {
                 <li class="list-group-item px-0 d-flex justify-content-between align-items-center small">
                   <span>{{ asistente.nombre }}</span>
                   <span class="text-muted">ID {{ asistente.idCursoTajamar }}</span>
@@ -100,7 +177,7 @@
             <button type="button" class="btn btn-primary w-100" disabled>Apuntarse a la conferencia</button>
           }
 
-          @if (eventoSeleccionado.tipo === 'HACKATHON') {
+          @if (eventoSeleccionado().tipo === 'HACKATHON') {
             <div class="d-flex align-items-center justify-content-between mb-2">
               <h3 class="h6 mb-0">Grupos</h3>
               <span class="small text-muted">Máx. 4 personas</span>
@@ -108,7 +185,7 @@
             <p class="small text-muted">Unión directa sin confirmación. Solo puedes estar en 1 grupo activo por hackathon.</p>
 
             <div class="d-flex flex-column gap-3 mb-3">
-              @for (grupo of eventoSeleccionado.grupos; track grupo.idGrupo) {
+              @for (grupo of eventoSeleccionado().grupos; track grupo.idGrupo) {
                 <div class="grupo-card p-3">
                   <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
                     <div>
@@ -147,6 +224,7 @@
       </aside>
     </div>
   </div>
+
   @if (mostrarModalCrearEvento()) {
     <div
       class="cf-modal-backdrop"
