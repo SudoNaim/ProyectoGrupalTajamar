@@ -4,7 +4,11 @@
       <h1 class="h3 mb-1">Trayectos compartidos</h1>
       <p class="text-muted mb-0">Unión directa sin reservas. Solo puedes estar en 1 trayecto activo a la vez.</p>
     </div>
-    <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" disabled>
+    <button
+      type="button"
+      class="btn btn-primary d-inline-flex align-items-center gap-2"
+      (click)="abrirModalCrearTrayecto()"
+    >
       <i class="bi bi-plus-lg" aria-hidden="true"></i>
       <span>Publicar trayecto</span>
     </button>
@@ -119,4 +123,20 @@
       </aside>
     </div>
   </div>
+  @if (mostrarModalCrearTrayecto()) {
+    <div
+      class="cf-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Publicar trayecto"
+      (click)="cerrarModalCrearTrayecto()"
+    >
+      <div class="cf-modal-dialog" (click)="$event.stopPropagation()">
+        <app-crear-trayecto
+          (cerrar)="cerrarModalCrearTrayecto()"
+          (creado)="onTrayectoCreado($event)"
+        />
+      </div>
+    </div>
+  }
 </main>

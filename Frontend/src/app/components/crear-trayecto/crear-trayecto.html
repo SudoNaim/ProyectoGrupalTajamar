@@ -1,0 +1,272 @@
+<div class="card cf-modal-card border-0 shadow-lg">
+  <div class="card-body p-3 p-md-4">
+    <!-- Cabecera limpia dentro de la misma card -->
+    <div class="d-flex align-items-center justify-content-between gap-2 pb-2 mb-3 border-bottom">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-car-front fs-5 cf-accent-icon" aria-hidden="true"></i>
+        <div>
+          <h1 class="h5 mb-0 fw-bold cf-title">Publicar trayecto</h1>
+          <p class="mb-0 small text-muted">Comparte plazas para un evento o ruta recurrente</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-sm btn-light border cf-btn-close"
+        (click)="onCancelar()"
+        aria-label="Cerrar formulario"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <form [formGroup]="trayectoForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="row g-2 g-md-3">
+        <!-- Tipo de trayecto -->
+        <div class="col-12 col-md-6">
+          <span class="form-label small fw-semibold d-block mb-1">
+            Tipo de trayecto <span class="text-danger">*</span>
+          </span>
+          <div class="btn-group w-100" role="group" aria-label="Tipo de trayecto">
+            <input
+              type="radio"
+              class="btn-check"
+              id="tipoRecurrente"
+              formControlName="tipo_trayecto"
+              value="RECURRENTE"
+            />
+            <label class="btn btn-sm cf-type-btn" for="tipoRecurrente">
+              <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Recurrente
+            </label>
+
+            <input
+              type="radio"
+              class="btn-check"
+              id="tipoEvento"
+              formControlName="tipo_trayecto"
+              value="EVENTO"
+            />
+            <label class="btn btn-sm cf-type-btn" for="tipoEvento">
+              <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>Evento
+            </label>
+          </div>
+        </div>
+
+        <!-- Modalidad -->
+        <div class="col-12 col-md-6">
+          <label for="modalidad" class="form-label small fw-semibold mb-1">
+            Modalidad <span class="text-danger">*</span>
+          </label>
+          <select
+            id="modalidad"
+            class="form-select form-select-sm cf-input"
+            formControlName="modalidad"
+          >
+            <option value="IDA_Y_VUELTA">Ida y vuelta</option>
+            <option value="SOLO_IDA">Solo ida</option>
+            <option value="SOLO_VUELTA">Solo vuelta</option>
+          </select>
+        </div>
+
+        <!-- Condicional: Evento asociado o Días de recurrencia -->
+        @if (trayectoForm.value.tipo_trayecto === 'EVENTO') {
+          <div class="col-12">
+            <label for="id_evento" class="form-label small fw-semibold mb-1">
+              Evento asociado <span class="text-danger">*</span>
+            </label>
+            <select
+              id="id_evento"
+              class="form-select form-select-sm cf-input"
+              formControlName="id_evento"
+              [class.is-invalid]="isInvalid('id_evento')"
+            >
+              <option [ngValue]="null" disabled>Selecciona un evento</option>
+              @for (ev of eventosDisponibles(); track ev.id_evento) {
+                <option [ngValue]="ev.id_evento">{{ ev.titulo }}</option>
+              }
+            </select>
+            @if (isInvalid('id_evento')) {
+              <div class="invalid-feedback">Selecciona el evento al que va el trayecto.</div>
+            }
+          </div>
+        } @else {
+          <div class="col-12">
+            <span class="form-label small fw-semibold d-block mb-1">
+              Días de recurrencia <span class="text-danger">*</span>
+            </span>
+            <div class="d-flex flex-wrap gap-1">
+              @for (dia of diasSemana; track dia.valor) {
+                <button
+                  type="button"
+                  class="btn btn-sm cf-day-btn"
+                  [class.is-selected]="esDiaSeleccionado(dia.valor)"
+                  (click)="toggleDia(dia.valor)"
+                >
+                  {{ dia.etiqueta }}
+                </button>
+              }
+            </div>
+            @if (mostrarErrorDias()) {
+              <div class="small text-danger mt-1">Selecciona al menos un día.</div>
+            }
+          </div>
+        }
+
+        <!-- Origen -->
+        <div class="col-12 col-md-6">
+          <label for="origen_texto" class="form-label small fw-semibold mb-1">
+            Origen <span class="text-danger">*</span>
+          </label>
+          <input
+            id="origen_texto"
+            type="text"
+            class="form-control form-control-sm cf-input"
+            formControlName="origen_texto"
+            placeholder="Ej. Metro Sierra de Guadalupe"
+            [class.is-invalid]="isInvalid('origen_texto')"
+          />
+          @if (isInvalid('origen_texto')) {
+            <div class="invalid-feedback">Indica el punto de origen.</div>
+          }
+        </div>
+
+        <!-- Destino -->
+        <div class="col-12 col-md-6">
+          <label for="destino_texto" class="form-label small fw-semibold mb-1">
+            Destino <span class="text-danger">*</span>
+          </label>
+          <input
+            id="destino_texto"
+            type="text"
+            class="form-control form-control-sm cf-input"
+            formControlName="destino_texto"
+            placeholder="Ej. Tajamar · C/ Pío Felipe, 12"
+            [class.is-invalid]="isInvalid('destino_texto')"
+          />
+          @if (isInvalid('destino_texto')) {
+            <div class="invalid-feedback">Indica el punto de destino.</div>
+          }
+        </div>
+
+        <!-- Fecha/hora salida -->
+        <div class="col-12 col-sm-6">
+          <label for="fecha_hora_salida" class="form-label small fw-semibold mb-1">
+            Salida <span class="text-danger">*</span>
+          </label>
+          <input
+            id="fecha_hora_salida"
+            type="datetime-local"
+            class="form-control form-control-sm cf-input"
+            formControlName="fecha_hora_salida"
+            [class.is-invalid]="isInvalid('fecha_hora_salida')"
+          />
+          @if (isInvalid('fecha_hora_salida')) {
+            <div class="invalid-feedback">Indica la fecha y hora de salida.</div>
+          }
+        </div>
+
+        <!-- Fecha/hora regreso (si aplica) -->
+        <div class="col-12 col-sm-6">
+          <label for="fecha_hora_regreso" class="form-label small fw-semibold mb-1">
+            Regreso
+            @if (requiereRegreso()) {
+              <span class="text-danger">*</span>
+            }
+          </label>
+          <input
+            id="fecha_hora_regreso"
+            type="datetime-local"
+            class="form-control form-control-sm cf-input"
+            formControlName="fecha_hora_regreso"
+            [disabled]="!requiereRegreso()"
+            [class.is-invalid]="isInvalid('fecha_hora_regreso')"
+          />
+          @if (isInvalid('fecha_hora_regreso')) {
+            <div class="invalid-feedback">Obligatorio en ida y vuelta.</div>
+          }
+        </div>
+
+        <!-- Plazas totales -->
+        <div class="col-6 col-md-4">
+          <label for="plazas_totales" class="form-label small fw-semibold mb-1">
+            Plazas totales <span class="text-danger">*</span>
+          </label>
+          <input
+            id="plazas_totales"
+            type="number"
+            min="1"
+            max="8"
+            class="form-control form-control-sm cf-input"
+            formControlName="plazas_totales"
+            [class.is-invalid]="isInvalid('plazas_totales')"
+          />
+          @if (isInvalid('plazas_totales')) {
+            <div class="invalid-feedback">Entre 1 y 8 plazas.</div>
+          }
+        </div>
+
+        <!-- Dividir gastos -->
+        <div class="col-6 col-md-8 d-flex align-items-end pb-1">
+          <div class="form-check">
+            <input
+              id="divide_gastos"
+              type="checkbox"
+              class="form-check-input"
+              formControlName="divide_gastos"
+            />
+            <label for="divide_gastos" class="form-check-label small fw-medium">
+              Dividir gastos orientativos entre ocupantes
+            </label>
+          </div>
+        </div>
+
+        <!-- Descripción / reglas -->
+        <div class="col-12">
+          <label for="descripcion_reglas" class="form-label small fw-semibold mb-1">
+            Descripción / reglas
+          </label>
+          <textarea
+            id="descripcion_reglas"
+            rows="2"
+            class="form-control form-control-sm cf-input"
+            formControlName="descripcion_reglas"
+            placeholder="Margen de espera, equipaje, importe orientativo..."
+          ></textarea>
+        </div>
+
+        @if (errorMensaje) {
+          <div class="col-12">
+            <div class="alert alert-danger py-1 px-2 small mb-0" role="alert">
+              {{ errorMensaje }}
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Acciones -->
+      <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top">
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary rounded-pill px-3"
+          (click)="onCancelar()"
+          [disabled]="enviando"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-sm btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1"
+          [disabled]="enviando"
+        >
+          @if (enviando) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Publicando...</span>
+          } @else {
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            <span>Publicar trayecto</span>
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

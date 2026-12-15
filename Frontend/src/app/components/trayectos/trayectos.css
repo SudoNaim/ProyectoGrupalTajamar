@@ -69,3 +69,30 @@
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
 }
+
+.cf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.cf-modal-dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: 94vh;
+  overflow-y: auto;
+  background: transparent;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 767.98px) {
+  .cf-modal-backdrop {
+    padding: 0.5rem;
+  }
+}

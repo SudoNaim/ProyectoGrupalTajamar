@@ -1,4 +1,5 @@
-﻿import { Component } from '@angular/core';
+﻿import { Component, signal } from '@angular/core';
+import { CrearTrayecto, TrayectoFormPayload } from '../crear-trayecto/crear-trayecto'; // ajusta la ruta si hace falta
 
 type TipoTrayecto = 'RECURRENTE' | 'EVENTO';
 type Modalidad = 'SOLO_IDA' | 'SOLO_VUELTA' | 'IDA_Y_VUELTA';
@@ -19,12 +20,14 @@ interface Trayecto {
 }
 
 @Component({
-  imports: [],
+  imports: [CrearTrayecto],
   selector: 'app-trayectos',
   styleUrl: './trayectos.css',
   templateUrl: './trayectos.html',
 })
 export class Trayectos {
+  readonly mostrarModalCrearTrayecto = signal(false);
+
   readonly trayectos: Trayecto[] = [
     {
       idTrayecto: 1,
@@ -56,7 +59,7 @@ export class Trayectos {
     },
   ];
 
-  readonly trayectoSeleccionado: Trayecto = this.trayectos[0];
+  trayectoSeleccionado: Trayecto = this.trayectos[0];
 
   plazasDisponibles(t: Trayecto): number {
     return t.plazasTotales - t.plazasOcupadas;
@@ -69,5 +72,54 @@ export class Trayectos {
       IDA_Y_VUELTA: 'Ida y vuelta',
     };
     return map[m];
+  }
+
+  abrirModalCrearTrayecto(): void {
+    this.mostrarModalCrearTrayecto.set(true);
+  }
+
+  cerrarModalCrearTrayecto(): void {
+    this.mostrarModalCrearTrayecto.set(false);
+  }
+
+  onTrayectoCreado(payload: TrayectoFormPayload): void {
+    const fechaFormateada =
+      payload.tipo_trayecto === 'RECURRENTE'
+        ? this.formatearDias(payload.dias_recurrencia)
+        : payload.fecha_hora_salida.slice(0, 10);
+
+    const horaSalida = payload.fecha_hora_salida.slice(11, 16) || '08:00';
+
+    const nuevoTrayecto: Trayecto = {
+      idTrayecto: Date.now(),
+      conductor: 'Tú (sesión activa)',
+      origen: payload.origen.direccion_texto,
+      destino: payload.destino.direccion_texto,
+      fecha: fechaFormateada,
+      horaSalida,
+      tipo: payload.tipo_trayecto,
+      modalidad: payload.modalidad,
+      plazasTotales: payload.plazas_totales,
+      plazasOcupadas: 0,
+      divideGastos: payload.divide_gastos,
+      descripcion: payload.descripcion_reglas ?? 'Sin reglas adicionales.',
+    };
+
+    this.trayectos.unshift(nuevoTrayecto);
+    this.trayectoSeleccionado = nuevoTrayecto;
+    this.cerrarModalCrearTrayecto();
+  }
+
+  private formatearDias(dias: number[]): string {
+    const nombres: Record<number, string> = {
+      1: 'Lun',
+      2: 'Mar',
+      3: 'Mié',
+      4: 'Jue',
+      5: 'Vie',
+      6: 'Sáb',
+      7: 'Dom',
+    };
+    return dias.map((d) => nombres[d]).filter(Boolean).join(', ') || 'Recurrente';
   }
 }
